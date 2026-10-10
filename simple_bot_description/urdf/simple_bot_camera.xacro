@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="simple_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="simple_bot.xacro"/>
+  <xacro:include filename="camera.xacro"/>
+  <xacro:camera_module parent="link3" mount_z="${link3_length}"/>
+</robot>

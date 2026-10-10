@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="cylinder_link" params="name length radius mass color physics:=false">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+        <geometry><cylinder length="${length}" radius="${radius}"/></geometry>
+        <material name="${name}_color"><color rgba="${color}"/></material>
+      </visual>
+      <xacro:if value="${physics}">
+        <collision>
+          <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+          <geometry><cylinder length="${length}" radius="${radius}"/></geometry>
+        </collision>
+        <inertial>
+          <origin xyz="0 0 ${length/2}" rpy="0 0 0"/>
+          <mass value="${mass}"/>
+          <inertia ixx="${mass*(3*radius**2+length**2)/12}" ixy="0" ixz="0"
+                   iyy="${mass*(3*radius**2+length**2)/12}" iyz="0" izz="${mass*radius**2/2}"/>
+        </inertial>
+      </xacro:if>
+    </link>
+  </xacro:macro>
+  <xacro:macro name="arm_joint" params="name parent child height axis limit">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/><child link="${child}"/>
+      <origin xyz="0 0 ${height}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${-limit}" upper="${limit}" effort="10" velocity="1"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="simple_arm" params="axes:=3 physics:=false link1_length:=0.3 link2_length:=0.4 link3_length:=0.3">
+    <link name="world"/>
+    <joint name="world_to_base" type="fixed">
+      <parent link="world"/><child link="base_link"/><origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <xacro:cylinder_link name="base_link" length="0.05" radius="0.1" mass="1.0" color="0.5 0.5 0.5 1" physics="${physics}"/>
+    <xacro:arm_joint name="joint1" parent="base_link" child="link1" height="0.05" axis="0 0 1" limit="3.14"/>
+    <xacro:cylinder_link name="link1" length="${link1_length}" radius="0.03" mass="0.5" color="0 0 0.8 1" physics="${physics}"/>
+    <xacro:if value="${axes >= 2}">
+      <xacro:arm_joint name="joint2" parent="link1" child="link2" height="${link1_length}" axis="0 1 0" limit="1.57"/>
+      <xacro:cylinder_link name="link2" length="${link2_length}" radius="0.03" mass="0.3" color="0 0.8 0 1" physics="${physics}"/>
+    </xacro:if>
+    <xacro:if value="${axes >= 3}">
+      <xacro:arm_joint name="joint3" parent="link2" child="link3" height="${link2_length}" axis="0 1 0" limit="1.57"/>
+      <xacro:cylinder_link name="link3" length="${link3_length}" radius="0.025" mass="0.2" color="0.8 0 0 1" physics="${physics}"/>
+    </xacro:if>
+  </xacro:macro>
+</robot>
