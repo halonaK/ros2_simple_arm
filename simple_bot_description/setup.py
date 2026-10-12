@@ -20,4 +20,9 @@ setup(
     maintainer_email="instructor@example.com",
     description="Simple arm teaching models for ROS 2 Jazzy.",
     license="Proprietary",
+    entry_points={
+        "console_scripts": [
+            "camera_test = simple_bot_description.camera_test:main",
+        ],
+    },
 )

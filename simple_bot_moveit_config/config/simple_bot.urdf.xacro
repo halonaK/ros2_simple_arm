@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<robot name="simple_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find simple_bot_description)/urdf/simple_bot_moveit.xacro"/>
+  <xacro:macro name="mock_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <ros2_control name="SimpleBotMockSystem" type="system">
+    <hardware><plugin>mock_components/GenericSystem</plugin></hardware>
+    <xacro:mock_joint name="joint1"/>
+    <xacro:mock_joint name="joint2"/>
+    <xacro:mock_joint name="joint3"/>
+  </ros2_control>
+</robot>
